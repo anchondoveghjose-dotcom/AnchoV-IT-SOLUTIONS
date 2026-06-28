@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnchovLAB — Linux Server Build | AnchoV IT Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3ECDD;
+    --paper-deep: #E8DFCB;
+    --ink: #2B2520;
+    --ink-soft: #5B5246;
+    --rust: #B5502E;
+    --rust-deep: #8C3B22;
+    --circuit: #3E5C4E;
+    --line: #D4C8AE;
+    --warn: #9C6B1F;
+    --font-display: 'Fraunces', serif;
+    --font-label: 'DotGothic16', monospace;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--rust-deep); text-decoration: none; border-bottom: 1px solid currentColor; }
+  a:hover { color: var(--rust); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--circuit); outline-offset: 3px; }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Watermark scroll backdrop ---------- */
+  .watermark {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    overflow: hidden;
+  }
+  .watermark svg { width: 100%; height: 100%; }
+
+  /* ---------- Top nav ---------- */
+  .topnav {
+    position: relative;
+    z-index: 2;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .topnav-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    font-family: var(--font-label);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .back-link {
+    font-family: var(--font-label);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    border-bottom: none;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .back-link:hover { color: var(--rust-deep); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 64px 0 40px;
+  }
+  .eyebrow {
+    font-family: var(--font-label);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--circuit);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--circuit);
+    display: inline-block;
+    border-radius: 1px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-optical-sizing: auto;
+    font-size: clamp(2.1rem, 5vw, 3.2rem);
+    line-height: 1.08;
+    color: var(--ink);
+    max-width: 14ch;
+  }
+  .hero-sub {
+    margin-top: 18px;
+    font-size: 17px;
+    color: var(--ink-soft);
+    max-width: 56ch;
+    line-height: 1.65;
+  }
+
+  .hero-meta {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .hero-meta div {
+    background: var(--paper);
+    padding: 14px 16px;
+  }
+  .hero-meta .k {
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .hero-meta .v {
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .hero-score {
+    margin-top: 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .score-pair {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: var(--font-display);
+  }
+  .score-old {
+    font-size: 28px;
+    color: var(--ink-soft);
+    text-decoration: line-through;
+    text-decoration-color: var(--rust-deep);
+    text-decoration-thickness: 2px;
+  }
+  .score-arrow { color: var(--ink-soft); font-size: 20px; }
+  .score-new {
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--rust-deep);
+  }
+  .score-label {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    align-self: center;
+  }
+
+  /* ---------- Section scaffolding ---------- */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 48px 0;
+    border-top: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .section-num {
+    font-family: var(--font-label);
+    font-size: 13px;
+    color: var(--circuit);
+    letter-spacing: 0.05em;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+    color: var(--ink);
+  }
+  .section-tag {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  p { color: var(--ink-soft); margin-bottom: 16px; max-width: 64ch; }
+  p strong { color: var(--ink); }
+
+  /* ---------- Phase strip ---------- */
+  .phase-strip {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    margin: 36px 0 8px;
+  }
+  .phase-chip {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: 10px 6px;
+    text-align: center;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--ink-soft);
+    line-height: 1.3;
+  }
+  .phase-chip.done {
+    border-color: var(--circuit);
+    color: var(--circuit);
+    background: #EBEEE7;
+  }
+  .phase-chip .num { display: block; font-size: 14px; margin-bottom: 3px; color: var(--ink); }
+  @media (max-width: 680px) {
+    .phase-strip { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* ---------- Diagnosis log card (the signature element) ---------- */
+  .log-card {
+    border: 1px solid var(--line);
+    background: var(--paper-deep);
+    margin: 24px 0 32px;
+    overflow: hidden;
+  }
+  .log-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    background: #EFE6D2;
+  }
+  .log-head .label {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--rust-deep);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .log-head .label::before { content: "▲"; font-size: 10px; }
+  .log-head .phase-ref {
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .log-body { padding: 4px 0; }
+  .log-row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 18px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    align-items: start;
+  }
+  .log-row:last-child { border-bottom: none; }
+  .log-row .stage {
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding-top: 2px;
+  }
+  .log-row .content code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    background: var(--ink);
+    color: #E8DFCB;
+    padding: 10px 12px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .log-row .content p { font-size: 14.5px; margin-bottom: 0; max-width: none; }
+  .log-row.fix .stage { color: var(--circuit); }
+  .log-row.verified .stage { color: var(--circuit); }
+  .log-row.verified .content p::before { content: "✓ "; color: var(--circuit); }
+
+  /* ---------- Stat grid ---------- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin: 28px 0;
+  }
+  .stat {
+    background: var(--paper);
+    padding: 20px 18px;
+  }
+  .stat .num {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--rust-deep);
+    line-height: 1;
+  }
+  .stat .lbl {
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+
+  /* ---------- Skills tag cloud ---------- */
+  .tag-block { margin: 28px 0; }
+  .tag-block h3 {
+    font-family: var(--font-label);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    padding: 5px 11px;
+    border-radius: 2px;
+    background: var(--paper);
+  }
+
+  /* ---------- CTA / links ---------- */
+  .cta-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .btn {
+    font-family: var(--font-label);
+    font-size: 14px;
+    letter-spacing: 0.03em;
+    padding: 13px 22px;
+    border: 1px solid var(--ink);
+    border-bottom: none;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: var(--rust-deep); color: var(--paper); }
+  .btn:not(.primary):hover { background: var(--ink); color: var(--paper); }
+
+  /* ---------- Footer ---------- */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 0 48px;
+    position: relative;
+    z-index: 1;
+  }
+  footer p {
+    font-family: var(--font-label);
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  @media (max-width: 600px) {
+    .log-row { grid-template-columns: 1fr; gap: 6px; }
+    .log-row .stage { padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="watermark" aria-hidden="true">
+  <svg viewBox="0 0 800 1600" xmlns="http://www.w3.org/2000/svg">
+    <!-- knife silhouette dissolving into circuit traces, faint, full-page scroll watermark -->
+    <g stroke="#2B2520" stroke-width="2" fill="none">
+      <path d="M 80 60 L 260 60 L 320 100 L 260 140 L 80 140 Z" />
+      <line x1="320" y1="100" x2="420" y2="100" />
+      <circle cx="440" cy="100" r="6" fill="#2B2520" />
+      <line x1="446" y1="100" x2="500" y2="100" />
+      <line x1="500" y1="100" x2="500" y2="180" />
+      <circle cx="500" cy="186" r="5" fill="#2B2520" />
+      <line x1="500" y1="100" x2="580" y2="100" />
+      <line x1="580" y1="100" x2="580" y2="40" />
+      <circle cx="580" cy="34" r="5" fill="#2B2520" />
+
+      <path d="M 80 460 L 260 460 L 320 500 L 260 540 L 80 540 Z" />
+      <line x1="320" y1="500" x2="420" y2="500" />
+      <circle cx="440" cy="500" r="6" fill="#2B2520" />
+      <line x1="446" y1="500" x2="500" y2="500" />
+      <line x1="500" y1="500" x2="560" y2="460" />
+      <circle cx="566" cy="454" r="5" fill="#2B2520" />
+      <line x1="500" y1="500" x2="560" y2="540" />
+      <circle cx="566" cy="546" r="5" fill="#2B2520" />
+
+      <path d="M 80 900 L 260 900 L 320 940 L 260 980 L 80 980 Z" />
+      <line x1="320" y1="940" x2="420" y2="940" />
+      <circle cx="440" cy="940" r="6" fill="#2B2520" />
+      <line x1="446" y1="940" x2="500" y2="940" />
+      <line x1="500" y1="940" x2="500" y2="1020" />
+      <circle cx="500" cy="1026" r="5" fill="#2B2520" />
+
+      <path d="M 80 1340 L 260 1340 L 320 1380 L 260 1420 L 80 1420 Z" />
+      <line x1="320" y1="1380" x2="420" y2="1380" />
+      <circle cx="440" cy="1380" r="6" fill="#2B2520" />
+      <line x1="446" y1="1380" x2="510" y2="1380" />
+      <line x1="510" y1="1380" x2="510" y2="1320" />
+      <circle cx="510" cy="1314" r="5" fill="#2B2520" />
+    </g>
+  </svg>
+</div>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">ANCHOV IT SOLUTIONS</div>
+    <a class="back-link" href="index.html#rail">&larr; All projects</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Linux Systems Administration · Personal Lab Build</div>
+    <h1>AnchovLAB: a server built, broken, and fixed in public</h1>
+    <p class="hero-sub">
+      A from-scratch Ubuntu Server build covering access control, networking, storage, a deployed application stack, automation, and security hardening. The real value isn't that everything worked, it's the failures that happened along the way and how each one got diagnosed down to its actual root cause.
+    </p>
+
+    <div class="hero-meta">
+      <div><div class="k">Hypervisor</div><div class="v">VirtualBox</div></div>
+      <div><div class="k">Guest OS</div><div class="v">Ubuntu Server LTS</div></div>
+      <div><div class="k">Stack</div><div class="v">Nginx · PostgreSQL · Gunicorn</div></div>
+      <div><div class="k">Access</div><div class="v">SSH, key-based only</div></div>
+    </div>
+
+    <div class="hero-score">
+      <div class="score-pair">
+        <span class="score-old">67</span>
+        <span class="score-arrow">&rarr;</span>
+        <span class="score-new">74</span>
+      </div>
+      <span class="score-label">Lynis Hardening Index, before / after remediation</span>
+    </div>
+  </div>
+</header>
+
+<section id="phases">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Eight phases, built in order</h2>
+      <span class="section-tag">Each one built on the last</span>
+    </div>
+    <p>Every phase had to actually work before the next one started. Storage had to be solid before a database sat on top of it. Networking had to be locked down before a service got exposed through it.</p>
+
+    <div class="phase-strip">
+      <div class="phase-chip done"><span class="num">01</span>Access</div>
+      <div class="phase-chip done"><span class="num">02</span>Network</div>
+      <div class="phase-chip done"><span class="num">03</span>Storage</div>
+      <div class="phase-chip done"><span class="num">04</span>Services</div>
+      <div class="phase-chip done"><span class="num">05</span>Automation</div>
+      <div class="phase-chip done"><span class="num">06</span>Load test</div>
+      <div class="phase-chip done"><span class="num">07</span>Hardening</div>
+      <div class="phase-chip"><span class="num">08</span>Wrap-up</div>
+    </div>
+  </div>
+</section>
+
+<section id="incidents">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Three real failures, diagnosed properly</h2>
+      <span class="section-tag">Not staged, not skipped over</span>
+    </div>
+    <p>Tutorials show the happy path. A real server doesn't stay on it. These are three incidents that actually happened during the build, traced to their actual cause instead of patched blindly.</p>
+
+    <div class="log-card">
+      <div class="log-head">
+        <span class="label">Diagnosis log</span>
+        <span class="phase-ref">Phase 4 · multi-service boot failure</span>
+      </div>
+      <div class="log-body">
+        <div class="log-row">
+          <div class="stage">Symptom</div>
+          <div class="content">
+            <p>App returns HTTP 500 after a full VM reboot. Nothing changed in the code.</p>
+          </div>
+        </div>
+        <div class="log-row">
+          <div class="stage">Trace</div>
+          <div class="content">
+            <code>journalctl -u labapp -n 50
+→ psycopg2.OperationalError: connection refused
+sudo systemctl status postgresql@18-main
+→ failed (Result: protocol)</code>
+            <p>PostgreSQL itself failed to start, and it failed before the app ever ran.</p>
+          </div>
+        </div>
+        <div class="log-row">
+          <div class="stage">Root cause</div>
+          <div class="content">
+            <p>Root filesystem came up read-only immediately after boot, a race between <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">systemd-remount-fs</code> and the VirtualBox storage controller. Postgres tried to write its log file during that window and crashed before the remount finished.</p>
+          </div>
+        </div>
+        <div class="log-row fix">
+          <div class="stage">Fix</div>
+          <div class="content">
+            <code>sudo mount -o remount,rw /
+sudo systemctl start postgresql@18-main
+sudo systemctl restart labapp</code>
+          </div>
+        </div>
+        <div class="log-row verified">
+          <div class="stage">Verified</div>
+          <div class="content">
+            <p>Visit counter resumed exactly where it left off pre-reboot. No data loss, full recovery confirmed, not assumed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-card">
+      <div class="log-head">
+        <span class="label">Diagnosis log</span>
+        <span class="phase-ref">Phase 7 · fail2ban crash, every restart</span>
+      </div>
+      <div class="log-body">
+        <div class="log-row">
+          <div class="stage">Symptom</div>
+          <div class="content">
+            <p>fail2ban worked once, caught a real brute-force test, then crashed on every restart afterward.</p>
+          </div>
+        </div>
+        <div class="log-row">
+          <div class="stage">Trace</div>
+          <div class="content">
+            <code>File "asyncserver.py", line ...
+  conn, addr = self.accept()
+TypeError: cannot unpack non-iterable NoneType object</code>
+            <p>Traced to fail2ban's control socket, built on Python's <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">asyncore</code>/<code style="display:inline;background:none;color:var(--rust-deep);padding:0;">asynchat</code>, removed from the standard library in Python 3.12.</p>
+          </div>
+        </div>
+        <div class="log-row">
+          <div class="stage">Root cause</div>
+          <div class="content">
+            <p>Ubuntu's compatibility shim for this is installed and present, confirmed via <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">dpkg -l</code>, but doesn't fully cover this Python version. No newer fail2ban package is available. Restarted the service twice more to rule out a fluke before accepting this conclusion: same crash, same traceback, every time.</p>
+          </div>
+        </div>
+        <div class="log-row fix">
+          <div class="stage">Fix</div>
+          <div class="content">
+            <p>Removed fail2ban cleanly and replaced it with sshguard, which uses nftables directly instead of the legacy socket model. Whitelisted the admin IP first this time, having learned that lesson the hard way during fail2ban's own test.</p>
+          </div>
+        </div>
+        <div class="log-row verified">
+          <div class="stage">Verified</div>
+          <div class="content">
+            <p>Triggered a real ban from a second device, then confirmed the block directly in <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">nft list ruleset</code>, not just in a log line. The attacking IP showed up inside the firewall's own attacker set, and a follow-up connection from it timed out.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-card">
+      <div class="log-head">
+        <span class="label">Diagnosis log</span>
+        <span class="phase-ref">Phase 7 · apt repository 404s</span>
+      </div>
+      <div class="log-body">
+        <div class="log-row">
+          <div class="stage">Symptom</div>
+          <div class="content">
+            <p><code style="display:inline;background:none;color:var(--rust-deep);padding:0;">apt update</code> starts failing with 404s on the main and updates repos. The security repo keeps working fine.</p>
+          </div>
+        </div>
+        <div class="log-row">
+          <div class="stage">Trace</div>
+          <div class="content">
+            <code>curl -sI http://is.archive.ubuntu.com/...
+→ 301 Moved Permanently → https
+curl -sIL http://is.archive.ubuntu.com/...
+→ 200 OK, same content-length as the global mirror</code>
+          </div>
+        </div>
+        <div class="log-row">
+          <div class="stage">Root cause</div>
+          <div class="content">
+            <p>The regional mirror now redirects plain HTTP to HTTPS for this release, but the sources file still pointed at HTTP. Apt correctly refuses to follow a redirect for repository metadata rather than trusting it blindly. Not a bug, apt doing exactly what it should.</p>
+          </div>
+        </div>
+        <div class="log-row fix">
+          <div class="stage">Fix</div>
+          <div class="content">
+            <p>Backed up the sources file, changed that one mirror's URI from <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">http://</code> to <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">https://</code>, left the working security repo untouched.</p>
+          </div>
+        </div>
+        <div class="log-row verified">
+          <div class="stage">Verified</div>
+          <div class="content">
+            <p>Clean <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">apt update</code>, no 404s.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hardening">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Security hardening, with numbers</h2>
+      <span class="section-tag">Audited before and after</span>
+    </div>
+    <p>Ran a full <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">lynis</code> audit for an objective baseline, fixed the highest-impact findings, then re-ran it clean to measure the actual difference rather than just claiming improvement.</p>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="num">+7</div><div class="lbl">Hardening index gain</div></div>
+      <div class="stat"><div class="num">36</div><div class="lbl">Suggestions left, down from 46</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Warnings, before and after</div></div>
+      <div class="stat"><div class="num">8</div><div class="lbl">SSH daemon settings hardened</div></div>
+    </div>
+
+    <p>SSH hardening included one deliberate deviation from the audit's own recommendation: <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">MaxSessions</code> was kept at 3 instead of the suggested 2, to leave headroom for an overlapping session without meaningfully widening the attack surface. Every setting was verified against the running config with <code style="display:inline;background:none;color:var(--rust-deep);padding:0;">sshd -T</code>, not just checked in the file on disk.</p>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>What this actually demonstrates</h2>
+      <span class="section-tag">By category</span>
+    </div>
+
+    <div class="tag-block">
+      <h3>Access &amp; Networking</h3>
+      <div class="tags">
+        <span class="tag">SSH key-based auth</span>
+        <span class="tag">UFW default-deny</span>
+        <span class="tag">Static IP via Netplan</span>
+        <span class="tag">nmap verification</span>
+      </div>
+    </div>
+
+    <div class="tag-block">
+      <h3>Storage &amp; Services</h3>
+      <div class="tags">
+        <span class="tag">LVM, live resize</span>
+        <span class="tag">PostgreSQL roles &amp; schema perms</span>
+        <span class="tag">Nginx</span>
+        <span class="tag">Gunicorn under systemd</span>
+      </div>
+    </div>
+
+    <div class="tag-block">
+      <h3>Automation &amp; Monitoring</h3>
+      <div class="tags">
+        <span class="tag">Bash, set -euo pipefail</span>
+        <span class="tag">Python health checks</span>
+        <span class="tag">cron scheduling</span>
+        <span class="tag">logrotate</span>
+        <span class="tag">Apache Bench load testing</span>
+      </div>
+    </div>
+
+    <div class="tag-block">
+      <h3>Security Hardening</h3>
+      <div class="tags">
+        <span class="tag">sshguard / nftables</span>
+        <span class="tag">unattended-upgrades</span>
+        <span class="tag">lynis auditing</span>
+        <span class="tag">Upstream bug triage</span>
+      </div>
+    </div>
+
+    <div class="tag-block">
+      <h3>Troubleshooting</h3>
+      <div class="tags">
+        <span class="tag">journalctl &amp; dmesg analysis</span>
+        <span class="tag">Root-cause tracing</span>
+        <span class="tag">Distinguishing reported vs. actual state</span>
+        <span class="tag">Reproducibility checks</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Full writeup is on GitHub</h2>
+      <span class="section-tag">Every command, every screenshot</span>
+    </div>
+    <p>This page is the short version. The repo has the complete phase-by-phase README: every command run, every config file, and the full diagnosis-fix-verify writeup for each incident above, plus the two issues still open and what's next.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#">View on GitHub &rarr;</a>
+      <a class="btn" href="index.html#rail">Back to all projects</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>ANCHOV IT SOLUTIONS — AnchovLAB project page</p>
+  </div>
+</footer>
+
+</body>
+</html>

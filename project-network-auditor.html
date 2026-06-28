@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Security Auditor | Jose A.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#F2E9D8;
+    --ink-soft:#E8DCC0;
+    --ink-soft-2:#DCCBA0;
+    --paper:#241C12;
+    --paper-dim:#6E6450;
+    --copper:#A8552A;
+    --copper-bright:#C26830;
+    --sage:#5F7A4E;
+    --rust:#8B3A2E;
+    --steel:#8A8270;
+    --line:rgba(36,28,18,0.14);
+    --line-bright:rgba(36,28,18,0.28);
+    --max-w:840px;
+    --font-display:'Fraunces', serif;
+    --font-mono:'DotGothic16', 'IBM Plex Mono', monospace;
+    --font-sans:'IBM Plex Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--font-sans);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  ::selection{background:var(--copper); color:var(--ink);}
+  :focus-visible{outline:2px solid var(--copper-bright); outline-offset:3px;}
+  .wrap{max-width:var(--max-w); margin:0 auto; padding:0 1.5rem;}
+
+  .backnav{
+    position:sticky; top:0; z-index:20;
+    background:rgba(242,233,216,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    padding:1rem 1.5rem;
+  }
+  .backnav a{
+    font-family:var(--font-mono);
+    font-size:0.85rem;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    text-decoration:none;
+    color:var(--copper-bright);
+  }
+  .backnav a:hover{color:var(--paper);}
+
+  header.proj-hero{padding:4rem 0 2rem;}
+  .ticket-head{display:flex; align-items:center; gap:0.75rem; margin-bottom:1.1rem;}
+  .ticket-head .node{width:10px; height:10px; flex:none; border-radius:50%; border:2px solid var(--copper); background:var(--ink);}
+  .ticket-head .eyebrow{font-family:var(--font-mono); font-size:0.85rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--copper-bright); white-space:nowrap;}
+  .ticket-head .tear{flex:1; height:0; border-top:1px dashed var(--line-bright);}
+
+  h1.proj-title{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:clamp(2.2rem, 6vw, 3.4rem);
+    line-height:1.05;
+    margin:0 0 1rem 0;
+  }
+  .status{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:0.8rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    text-align:center;
+    padding:0.4rem 0.8rem;
+    border:2px solid var(--sage);
+    color:var(--sage);
+    border-radius:2px;
+    transform:rotate(-2deg);
+    margin-bottom:1.4rem;
+  }
+  .status.progress{border-color:var(--copper); color:var(--copper-bright); transform:rotate(2deg);}
+
+  .tag-row{display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:2rem;}
+  .tag{
+    font-family:var(--font-mono);
+    font-size:0.8rem;
+    letter-spacing:0.03em;
+    padding:0.35rem 0.7rem;
+    border:1px solid var(--line-bright);
+    border-radius:2px;
+    color:var(--paper-dim);
+  }
+
+  section.proj-section{padding:2.2rem 0; border-top:1px solid var(--line);}
+  section.proj-section h2{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:1.5rem;
+    margin:0 0 1rem 0;
+  }
+  section.proj-section p{color:var(--paper-dim); margin:0 0 1rem 0;}
+  section.proj-section ul{color:var(--paper-dim); padding-left:1.3rem; margin:0 0 1rem 0;}
+  section.proj-section li{margin-bottom:0.5rem;}
+
+  .screenshot-slot{
+    border:2px dashed var(--line-bright);
+    border-radius:4px;
+    padding:3.2rem 1.5rem;
+    text-align:center;
+    background:var(--ink-soft);
+    margin-bottom:1.2rem;
+  }
+  .screenshot-slot img{
+    display:block;
+    max-width:100%;
+    margin:0 auto;
+    border-radius:2px;
+  }
+  .slot-label{
+    font-family:var(--font-mono);
+    font-size:0.82rem;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--copper-bright);
+    margin-bottom:0.5rem;
+  }
+  .slot-hint{font-size:0.85rem; color:var(--paper-dim);}
+
+  .demo-frame{
+    border:2px solid var(--copper);
+    border-radius:4px;
+    padding:2.5rem 1.5rem;
+    text-align:center;
+    background:var(--ink-soft);
+    margin-bottom:1.2rem;
+  }
+  .demo-frame .slot-label{color:var(--copper-bright);}
+  .demo-cta{
+    display:inline-block;
+    margin-top:1rem;
+    font-family:var(--font-mono);
+    font-size:0.85rem;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    text-decoration:none;
+    border:2px solid var(--copper);
+    color:var(--copper-bright);
+    padding:0.6rem 1.2rem;
+    border-radius:2px;
+  }
+  .demo-cta:hover{background:var(--copper); color:var(--ink);}
+
+  .gallery{display:grid; grid-template-columns:repeat(2,1fr); gap:1rem;}
+  @media (max-width:600px){.gallery{grid-template-columns:1fr;}}
+  .gallery .screenshot-slot{margin-bottom:0; padding:2.2rem 1rem;}
+
+  footer.proj-footer{padding:3rem 0 4rem; border-top:1px solid var(--line);}
+  footer.proj-footer .fine-print{font-family:var(--font-mono); font-size:0.85rem; color:var(--steel);}
+  footer.proj-footer a{color:var(--copper-bright); text-decoration:none;}
+  footer.proj-footer a:hover{color:var(--paper);}
+</style>
+</head>
+<body>
+
+<div class="backnav wrap" style="max-width:none;">
+  <a href="index.html#rail">&larr; Back to the rail</a>
+</div>
+
+<header class="proj-hero wrap">
+  <div class="ticket-head">
+    <span class="node"></span>
+    <span class="eyebrow">Ticket No. 03A</span>
+    <span class="tear"></span>
+  </div>
+  <h1 class="proj-title">Network Security Auditor</h1>
+  <span class="status ">Built</span>
+  <div class="tag-row"><span class="tag">Python</span><span class="tag">Active Directory</span><span class="tag">Reporting</span><span class="tag">Multi-threading</span></div>
+</header>
+
+<div class="wrap">
+<section class="proj-section">
+      <h2>Overview</h2>
+      <p>A Python tool I built to take a lot of the manual legwork out of a basic network security audit. It scans a network, scores what it finds using a CVSS-inspired risk model, enumerates Active Directory, and writes the whole thing up as a report automatically.</p>
+    </section>
+<section class="proj-section">
+      <h2>How it works</h2>
+      <ul><li>Multi-threaded TCP scanner for fast network discovery</li><li>CVSS-inspired scoring engine to rank findings by severity</li><li>Active Directory enumeration for domain-level visibility</li><li>Log parser with trend analysis across scan history</li><li>Auto-generated HTML report, so the output is something you can actually hand to someone</li></ul>
+    </section>
+<section class="proj-section">
+      <h2>Showcase</h2>
+      <div class="gallery">
+      <div class="screenshot-slot">
+        <div class="slot-label">SCREENSHOT &mdash; HTML report output</div>
+        <div class="slot-hint">Drop in a screenshot of the generated report here.</div>
+      </div>
+      <div class="screenshot-slot">
+        <div class="slot-label">SCREENSHOT &mdash; terminal scan in progress</div>
+        <div class="slot-hint">Drop in a screenshot of the scanner running here.</div>
+      </div>
+      </div>
+    </section>
+</div>
+
+<footer class="proj-footer">
+  <div class="wrap">
+    <div class="fine-print"><a href="index.html">Jose A.</a> &mdash; back to the full ticket.</div>
+  </div>
+</footer>
+
+</body>
+</html>
